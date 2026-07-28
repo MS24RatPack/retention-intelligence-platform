@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+.health_snapshot.json
+.agents/
+.claude/
+skills-lock.json
