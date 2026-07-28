@@ -3,14 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Customer Health Command Center</title>
+  <title>Retention Intelligence Platform</title>
+  <meta name="description" content="AI-powered churn & retention dashboard for B2B SaaS teams." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* Hallmark · macrostructure: Letter (single-column landing) · theme: custom, tuned to Owner.com brand
+     * paper oklch(97.8% 0.008 75) · accent oklch(48% 0.15 142) forest-green · Plus Jakarta Sans
+     * shares the token system + font used in the dashboard build so the front door matches the product. */
+    :root {
+      --paper:        #FBF8F5;
+      --surface:      #FFFFFF;
+      --surface-alt:  #F6EEE5;
+      --border:       #E7DFD3;
+
+      --ink:          #2C2C2C;
+      --ink-soft:     #46403A;
+      --ink-muted:    #6E675F;
+      --ink-faint:    #9C948A;
+
+      --brand:        #088924;
+      --brand-dark:   #094413;
+      --brand-soft:   #E3F1E3;
+
+      --warn:         #B8721E;
+      --warn-soft:    #F7E9D3;
+
+      --danger:       #C7391A;
+      --danger-soft:  #FBE6E1;
+
+      --radius-card: 14px;
+      --radius-pill: 999px;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f1117;
-      color: #e2e8f0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -19,32 +51,36 @@
     }
 
     .container {
-      max-width: 680px;
+      max-width: 720px;
       width: 100%;
     }
 
     .label {
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #64748b;
+      color: var(--ink-faint);
       margin-bottom: 1rem;
     }
 
     h1 {
-      font-size: 2rem;
-      font-weight: 700;
-      color: #f1f5f9;
-      line-height: 1.25;
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
       margin-bottom: 1.25rem;
     }
+
+    h1 span { color: var(--brand); }
 
     .description {
       font-size: 1rem;
       line-height: 1.7;
-      color: #94a3b8;
+      color: var(--ink-muted);
       margin-bottom: 2.5rem;
+      max-width: 60ch;
     }
 
     .scenarios {
@@ -54,27 +90,33 @@
       margin-bottom: 2.5rem;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .scenarios { grid-template-columns: 1fr; }
-      h1 { font-size: 1.5rem; }
+      h1 { font-size: 1.75rem; }
     }
 
     .card {
-      background: #1e2330;
-      border: 1px solid #2d3448;
-      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
       padding: 1.5rem;
       text-decoration: none;
       color: inherit;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      transition: border-color 0.15s, transform 0.15s;
+      transition: border-color .15s, transform .15s, box-shadow .15s;
     }
 
     .card:hover {
-      border-color: #4f6ef7;
+      border-color: var(--brand);
       transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(44,44,44,.06);
+    }
+
+    .card:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
     }
 
     .card-badge {
@@ -83,25 +125,25 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 0.2rem 0.6rem;
-      border-radius: 4px;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
       width: fit-content;
     }
 
-    .badge-green  { background: rgba(34,197,94,0.15); color: #4ade80; }
-    .badge-red    { background: rgba(239,68,68,0.15);  color: #f87171; }
+    .badge-brand { background: var(--brand-soft); color: var(--brand-dark); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
 
     .card-title {
-      font-size: 1rem;
-      font-weight: 600;
-      color: #f1f5f9;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
       margin-top: 0.25rem;
     }
 
     .card-sub {
       font-size: 0.85rem;
-      color: #64748b;
-      line-height: 1.5;
+      color: var(--ink-muted);
+      line-height: 1.55;
     }
 
     .card-stats {
@@ -109,35 +151,37 @@
       gap: 1rem;
       margin-top: 0.5rem;
       padding-top: 0.75rem;
-      border-top: 1px solid #2d3448;
+      border-top: 1px solid var(--border);
     }
 
     .stat { text-align: center; }
-    .stat-num { font-size: 1.1rem; font-weight: 700; color: #f1f5f9; }
-    .stat-label { font-size: 0.7rem; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-num { font-size: 1.1rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .stat-label { font-size: 0.68rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
 
     .cta-line {
       font-size: 0.8rem;
-      color: #4f6ef7;
+      font-weight: 600;
+      color: var(--brand-dark);
       margin-top: auto;
       padding-top: 0.75rem;
     }
 
     .footer {
       font-size: 0.8rem;
-      color: #334155;
+      color: var(--ink-faint);
     }
 
     .footer a {
-      color: #4f6ef7;
+      color: var(--brand-dark);
       text-decoration: none;
+      font-weight: 600;
     }
 
     .footer a:hover { text-decoration: underline; }
 
     .stack {
       font-size: 0.75rem;
-      color: #475569;
+      color: var(--ink-faint);
       margin-top: 0.4rem;
     }
   </style>
@@ -145,35 +189,35 @@
 <body>
   <div class="container">
     <p class="label">Portfolio Project</p>
-    <h1>Customer Health Command Center</h1>
+    <h1>Retention Intelligence<span>.</span></h1>
     <p class="description">
-      An AI-powered CS operations tool for B2B SaaS teams. Drop in your account data and get a
+      An AI-powered churn &amp; retention dashboard for B2B SaaS teams. Drop in your account data and get a
       unified dashboard that scores every customer for churn risk, tracks activation milestones,
-      surfaces a prioritized intervention queue with ready-to-send outreach, and models the
+      surfaces a prioritized action queue with ready-to-send outreach, and models the
       revenue impact of your expansion levers — in one command.
     </p>
 
     <div class="scenarios">
 
       <a class="card" href="scenario_healthy.html">
-        <span class="card-badge badge-green">Scenario A</span>
+        <span class="card-badge badge-brand">Scenario A</span>
         <div class="card-title">Healthy Portfolio</div>
         <div class="card-sub">Series A Fintech / HR company. Good product-market fit, mostly thriving accounts, a few activation gaps.</div>
         <div class="card-stats">
           <div class="stat">
-            <div class="stat-num" style="color:#4ade80">20</div>
+            <div class="stat-num">20</div>
             <div class="stat-label">Accounts</div>
           </div>
           <div class="stat">
-            <div class="stat-num" style="color:#4ade80">12</div>
+            <div class="stat-num" style="color:var(--brand)">12</div>
             <div class="stat-label">Thriving</div>
           </div>
           <div class="stat">
-            <div class="stat-num" style="color:#fbbf24">5</div>
+            <div class="stat-num" style="color:var(--warn)">5</div>
             <div class="stat-label">At-Risk</div>
           </div>
           <div class="stat">
-            <div class="stat-num" style="color:#f87171">3</div>
+            <div class="stat-num" style="color:var(--danger)">3</div>
             <div class="stat-label">Churning</div>
           </div>
         </div>
@@ -181,24 +225,24 @@
       </a>
 
       <a class="card" href="scenario_churning.html">
-        <span class="card-badge badge-red">Scenario B</span>
+        <span class="card-badge badge-danger">Scenario B</span>
         <div class="card-title">Growing Pains</div>
-        <div class="card-sub">Series B scaling fast across 4 verticals. Onboarding is breaking. The intervention queue is full.</div>
+        <div class="card-sub">Series B scaling fast across 4 verticals. Onboarding is breaking. The action queue is full.</div>
         <div class="card-stats">
           <div class="stat">
-            <div class="stat-num" style="color:#f1f5f9">40</div>
+            <div class="stat-num">40</div>
             <div class="stat-label">Accounts</div>
           </div>
           <div class="stat">
-            <div class="stat-num" style="color:#4ade80">14</div>
+            <div class="stat-num" style="color:var(--brand)">14</div>
             <div class="stat-label">Thriving</div>
           </div>
           <div class="stat">
-            <div class="stat-num" style="color:#fbbf24">15</div>
+            <div class="stat-num" style="color:var(--warn)">15</div>
             <div class="stat-label">At-Risk</div>
           </div>
           <div class="stat">
-            <div class="stat-num" style="color:#f87171">11</div>
+            <div class="stat-num" style="color:var(--danger)">11</div>
             <div class="stat-label">Churning</div>
           </div>
         </div>
@@ -208,8 +252,8 @@
     </div>
 
     <div class="footer">
-      Built by <a href="https://github.com/ms24ratpack" target="_blank">Nick Roland</a> &nbsp;·&nbsp;
-      <a href="https://github.com/ms24ratpack/Founding-Projects" target="_blank">View on GitHub</a>
+      Built by <a href="https://github.com/MS24RatPack" target="_blank">Nick Roland</a> &nbsp;·&nbsp;
+      <a href="https://github.com/MS24RatPack/retention-intelligence-platform" target="_blank">View on GitHub</a>
       <div class="stack">Python · Pandas · Claude API (Anthropic) · Vanilla JS</div>
     </div>
   </div>
