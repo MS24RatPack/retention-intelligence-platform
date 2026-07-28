@@ -1,8 +1,11 @@
-# Customer Health Command Center
+# Retention Intelligence Platform
+
+**Live demo:** [retention-intelligence-platform.vercel.app](https://retention-intelligence-platform.vercel.app/)
+**Repo:** [github.com/MS24RatPack/retention-intelligence-platform](https://github.com/MS24RatPack/retention-intelligence-platform)
 
 ## What It Does
 
-An AI-powered customer health platform built for AI-native B2B SaaS companies. Drop in your account data, run one command, and get a unified dashboard that scores every customer for churn risk, tracks activation against key milestones, surfaces an AI-generated intervention queue with ready-to-send outreach, and models the revenue impact of your expansion levers.
+An AI-powered churn & retention platform built for B2B SaaS companies. Drop in your account data, run one command, and get a unified dashboard that scores every customer for churn risk, tracks activation against key milestones, surfaces an AI-generated action queue with ready-to-send outreach, and models the revenue impact of your expansion levers.
 
 ## The Problem It Solves
 
@@ -14,23 +17,23 @@ This tool flips that. Run it weekly, get a ranked view of your entire portfolio,
 
 ## Live Demo
 
-Two sample datasets are included — each tells a different story.
+The [live site](https://retention-intelligence-platform.vercel.app/) is a picker page with two sample datasets — each tells a different story. Once inside a dashboard, a **Healthy / Growth Pains** pill toggle in the top nav switches between them without going back to the picker.
 
 **Scenario A — Early stage, focused niche (20 accounts)**
 A Series A Fintech/HR company with good product-market fit. Mostly healthy, a few at-risk accounts that haven't completed key activation steps.
 
 ```
-py main.py --input sample_early_stage.csv --skip-ai --skip-slack
+py main.py --input sample_early_stage.csv --skip-ai --skip-slack --output scenario_healthy.html
 ```
 
 **Scenario B — Growth stage, scaling pains (40 accounts)**
-A Series B company that grew fast across 4 verticals. Onboarding is breaking down. The intervention queue is full, the NRR model shows a retention gap, and several accounts are in freefall.
+A Series B company that grew fast across 4 verticals. Onboarding is breaking down. The action queue is full, the revenue forecast shows a retention gap, and several accounts are in freefall.
 
 ```
-py main.py --input sample_growth_stage.csv --skip-ai --skip-slack
+py main.py --input sample_growth_stage.csv --skip-ai --skip-slack --output scenario_churning.html
 ```
 
-Then open `dashboard.html` in your browser.
+Then open `index.html` in your browser, or run without `--output` to generate a plain `dashboard.html` for your own data.
 
 Want Claude-generated CS briefs and outreach drafts? Drop your Anthropic API key in `.env` and remove `--skip-ai`.
 
@@ -39,7 +42,7 @@ Want Claude-generated CS briefs and outreach drafts? Drop your Anthropic API key
 ## The Five Tabs
 
 ### 1. Overview — Executive Summary
-The view CS leadership and RevOps open first. Shows the full portfolio split (Thriving / At-Risk / Churning) weighted by ARR — not account count — with week-over-week trend arrows versus the prior run. Includes a segment breakdown by vertical and a top-3 expansion pipeline card flagging the highest upsell opportunities among your healthiest accounts.
+The view CS leadership and RevOps open first. Includes a plain-language legend explaining what Thriving / At-Risk / Churning mean, so non-technical teammates don't have to guess. Shows the full portfolio split weighted by ARR — not account count — with week-over-week trend arrows versus the prior run. Includes a segment breakdown by vertical and a top-3 expansion pipeline card flagging the highest upsell opportunities among your healthiest accounts.
 
 ### 2. Churn Risk
 Every account ranked by churn risk score (0–100). Toggle between sorting by score or by ARR at risk to shift the lens from volume to revenue impact. At-risk and churning accounts expand to show a Claude-generated CS brief — a 3–5 sentence plain-English diagnosis of what's breaking down.
@@ -47,11 +50,11 @@ Every account ranked by churn risk score (0–100). Toggle between sorting by sc
 ### 3. Activation Tracker
 Which customers haven't completed key adoption milestones, and how overdue are they? Eight milestones across four tenure bands (Days 1–7 / 8–30 / 31–60 / 61–90) shown as pills per account, sorted by overdue count. A sticky TTV benchmark sidebar shows the portfolio average completion time versus target for each milestone — where adoption is systematically slow is a product problem, not a CS problem.
 
-### 4. Intervention Queue
+### 4. Action Queue
 Every account scoring ≥ 65 enters the queue. The system diagnoses which activation steps are incomplete, assigns a play (Red = urgent save, Yellow = re-engagement), and displays a Claude-drafted outreach email specific to that account's gaps. One-click copy. Ready to send.
 
-### 5. NRR Model
-Revenue planning in one view. A live churn trajectory banner shows the ARR impact if all churning accounts leave in the next 90 days. Below it, three interactive expansion sliders (seat packs, API tier, advanced AI features) let you model what it takes to hit 110% NRR. Numbers update live as you move the sliders.
+### 5. Revenue Forecast
+Net Revenue Retention (NRR) planning in one view. A live churn trajectory banner shows the ARR impact if all churning accounts leave in the next 90 days. Below it, three interactive expansion sliders (seat packs, API tier, advanced AI features) let you model what it takes to hit 110% NRR. Numbers update live as you move the sliders.
 
 ---
 
@@ -112,9 +115,26 @@ py main.py --input sample_growth_stage.csv --skip-slack
 
 # Use generated mock data instead of a CSV
 py main.py --skip-ai --skip-slack
+
+# Custom output filename (used to power the scenario switcher / multiple demos)
+py main.py --input sample_growth_stage.csv --skip-ai --skip-slack --output my_scenario.html
 ```
 
-**4. Open `dashboard.html` in your browser**
+**4. Open `dashboard.html` (or your `--output` filename) in your browser**
+
+---
+
+## Deploying
+
+This is a static-HTML deliverable — Python only runs locally to generate the dashboard files, which are committed to the repo. Vercel (or any static host) serves `index.html` and the generated `.html` files directly; no server, no build step, no functions.
+
+```
+npm i -g vercel
+vercel            # links the project, deploys a preview
+vercel --prod     # promotes to production
+```
+
+`vercel.json` disables framework/build detection and `.vercelignore` excludes the Python source (`*.py`, `requirements.txt`, `.env`) from the deployed bundle — without those, Vercel's zero-config detection mistakes `main.py` for a Python serverless entrypoint.
 
 ---
 
@@ -122,17 +142,22 @@ py main.py --skip-ai --skip-slack
 
 ```
 ├── main.py                 # Pipeline orchestrator — run this
-├── config.py               # All configurable values: signals, weights, milestones, NRR levers
-├── generate_data.py        # Mock data generator + CSV loader
-├── scoring.py              # Churn risk scoring engine
-├── activation_report.py    # Activation scoring, TTV benchmarks, expansion pipeline
-├── claude_intelligence.py  # Claude API — CS briefs + outreach drafts
-├── intervention_queue.py   # Intervention tiers + email drafting
-├── slack_alerts.py         # Slack webhook digest
-├── dashboard.py            # Unified 5-tab HTML dashboard generator
-├── sample_early_stage.csv  # Demo: 20-account Series A portfolio
-├── sample_growth_stage.csv # Demo: 40-account Series B with scaling pains
+├── config.py                # All configurable values: signals, weights, milestones, NRR levers
+├── generate_data.py         # Mock data generator + CSV loader
+├── scoring.py                # Churn risk scoring engine
+├── activation_report.py      # Activation scoring, TTV benchmarks, expansion pipeline
+├── claude_intelligence.py    # Claude API — CS briefs + outreach drafts
+├── intervention_queue.py     # Action queue tiers + email drafting
+├── slack_alerts.py           # Slack webhook digest
+├── dashboard.py               # Unified 5-tab HTML dashboard generator + scenario switcher
+├── index.html                 # Landing page — picks between demo scenarios
+├── scenario_healthy.html      # Generated: Scenario A dashboard
+├── scenario_churning.html     # Generated: Scenario B dashboard
+├── sample_early_stage.csv    # Demo: 20-account Series A portfolio
+├── sample_growth_stage.csv   # Demo: 40-account Series B with scaling pains
 ├── requirements.txt
+├── vercel.json                # Static-site deploy config
+├── .vercelignore               # Excludes Python source from deployment
 └── .env.example
 ```
 
@@ -141,9 +166,10 @@ py main.py --skip-ai --skip-slack
 ## Stack
 
 - **Python + Pandas** — scoring engine, activation logic, pipeline orchestration
-- **Anthropic SDK** (claude-sonnet-4-6) — CS briefs, intervention email drafts
-- **HTML / CSS / Vanilla JS** — unified tabbed dashboard, interactive NRR model
+- **Anthropic SDK** (claude-sonnet-4-6) — CS briefs, action queue email drafts
+- **HTML / CSS / Vanilla JS** — unified tabbed dashboard, interactive revenue forecast model
 - **Slack Webhooks** — daily health digest (stdlib only, no extra dependencies)
+- **Vercel** — static hosting
 
 ---
 
