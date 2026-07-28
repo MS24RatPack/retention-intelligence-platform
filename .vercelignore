@@ -1,0 +1,6 @@
+*.py
+__pycache__/
+requirements.txt
+.env
+.env.example
+.health_snapshot.json
